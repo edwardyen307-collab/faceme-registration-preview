@@ -1,4 +1,4 @@
-FaceMe update pack v2026-11-09o
+FaceMe update pack v2026-11-09p
 ===============================
 DO NOT overwrite: .env
 
@@ -19,7 +19,12 @@ REQUIRED:
 OPTIONAL: setup-and-start.ps1, README.md, .env.example, tests/**, docs/**
 
 After replace: close old node, start.bat, hard-refresh.
-New (09o): Registration flow is first. All admin/settings sit at the bottom
+New (09p): The face photo <input type=file> no longer has capture="user",
+so iPad/iPhone Safari can choose Photo Library or Take Photo instead of
+being forced into the camera. 8MB limit and allowed types (including HEIC)
+are unchanged.
+
+Previous (09o): Registration flow is first. All admin/settings sit at the bottom
 in one collapsed "管理／設定（僅本機）" block and are omitted entirely on
 LAN/phone HTML (loopback-only APIs still enforced). Group <select> auto-loads
 GET /api/groups on PC and iPhone. Offline QR for phone URLs when LAN is on

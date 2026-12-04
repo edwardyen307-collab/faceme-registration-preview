@@ -63,12 +63,12 @@ var ps1 = read('setup-and-start.ps1');
 
   ok('start.bat no choice.exe dependency', !/\bchoice\b/i.test(text));
   ok('start.bat calls node launcher', /windows-launcher\.js/.test(text));
-  ok('start.bat version banner 09o', /v2026-11-09o/.test(text));
+  ok('start.bat version banner 09p', /v2026-11-09p/.test(text));
   ok('launcher has cleanupChild + launcher.log', /cleanupChild/.test(launcher) && /launcher\.log/.test(launcher));
 })();
 
 
-ok('version v2026-11-09o in pages', /v2026-11-09o/.test(indexHtml) && /v2026-11-09o/.test(registerHtml));
+ok('version v2026-11-09p in pages', /v2026-11-09p/.test(indexHtml) && /v2026-11-09p/.test(registerHtml));
 ok('statement version loaded from shared json', /privacy-notice-draft-1/.test(js) && /data-statement-version/.test(indexHtml) && /privacy-notice-draft-1/.test(fs.readFileSync(path.join(root,'statement-version.json'),'utf8')));
 ok('env example FACEME_BASE_URL is 127.0.0.1', /^FACEME_BASE_URL=https:\/\/127\.0\.0\.1$/m.test(envExample));
 ok('env example real mode off', /^FACEME_REAL_MODE=0$/m.test(envExample));
@@ -85,7 +85,20 @@ ok('skip-tls label text', /略過自簽憑證檢查/.test(indexHtml));
 ok('LAN access toggle in pages', /lan-access-toggle/.test(indexHtml) && /lan-access-toggle/.test(registerHtml) && /手機連線（區網/.test(indexHtml));
 ok('app.js lan-access API', /local-settings\/lan-access/.test(js) && /isPrivateLanPage/.test(js));
 ok('viewport meta for iPhone', /width=device-width/.test(indexHtml) && /width=device-width/.test(registerHtml));
-ok('capture=user still used (no getUserMedia)', /capture="user"/.test(registerHtml) && !/getUserMedia/.test(js));
+(function () {
+  var idx = registerHtml.indexOf('id="face-photo"');
+  var tag = '';
+  if (idx >= 0) {
+    var start = registerHtml.lastIndexOf('<input', idx);
+    var end = registerHtml.indexOf('>', idx);
+    if (start >= 0 && end > start) tag = registerHtml.slice(start, end + 1);
+  }
+  ok('face-photo input present', /<input\b/i.test(tag) && /type="file"/.test(tag));
+  ok('photo input has no forced capture', tag.length > 0 && !/\bcapture\b/.test(tag));
+  ok('photo accept still allows HEIC', /image\/heic/.test(tag) && /image\/heif/.test(tag));
+  ok('no getUserMedia camera API', !/getUserMedia/.test(js));
+  ok('index has no photo capture input', !/\bcapture\s*=/.test(indexHtml));
+})();
 ok('env example LAN off by default', !/^FACEME_LAN_ACCESS=1$/m.test(envExample) && /FACEME_LAN_ACCESS/.test(envExample));
 ok('README phone LAN section', /手機連線（區網）/.test(readme) && /私人網路/.test(readme));
 ok('QC failure UI helpers in app.js', /showQcFailure/.test(js) && /qc-reason-list/.test(js));
@@ -788,7 +801,7 @@ async function httpIntegration() {
     if (k.indexOf(path.join(root, 'server')) !== -1) delete require.cache[k];
   });
   var { createApp, config } = require(path.join(root, 'server/index'));
-  ok('appVersion 09o', config.appVersion === 'v2026-11-09o');
+  ok('appVersion 09p', config.appVersion === 'v2026-11-09p');
   ok('realMode stays disabled by default in this test env', config.realModeEnabled === false);
 
   var app = createApp();
@@ -838,7 +851,7 @@ async function httpIntegration() {
   }
 
   var health = await req('GET', '/api/health');
-  ok('health version 09o', health.status === 200 && health.json.appVersion === 'v2026-11-09o');
+  ok('health version 09p', health.status === 200 && health.json.appVersion === 'v2026-11-09p');
   ok('health statementVersion canonical', health.json.statementVersion === 'privacy-notice-draft-1');
   ok('health reports ignored stale env', health.json.statementEnvIgnored === true);
   ok('health not claiming central ok', !/Central 連線成功/.test(JSON.stringify(health.json)));
@@ -1609,7 +1622,7 @@ async function httpIntegration() {
   centralPa.listGroups = prevListG;
 
 
-  ok('launcher APP_VERSION matches', launch.APP_VERSION === 'v2026-11-09o');
+  ok('launcher APP_VERSION matches', launch.APP_VERSION === 'v2026-11-09p');
   var probeDown = await launch.probeOurServer('127.0.0.1', 1);
   ok('probe down on closed port', probeDown.state === 'down');
   var probeOurs = await launch.probeOurServer('127.0.0.1', port);
